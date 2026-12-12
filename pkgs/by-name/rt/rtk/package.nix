@@ -13,11 +13,12 @@
   writableTmpDirAsHomeHook,
   versionCheckHook,
   nix-update-script,
-  # The `engine` cargo feature (default upstream) links the BUSL-1.1
-  # `rtk-engine` crate: pipelines, the PostToolUse compressor, and model
-  # routing. `withEngine = false` builds the Apache-2.0 edition upstream
-  # ships as rtk-oss: command rewriting and the built-in output filters only.
-  withEngine ? true,
+  # The default build is the Apache-2.0 edition upstream ships as rtk-oss:
+  # command rewriting and the built-in output filters. `withEngine = true`
+  # enables upstream's default `engine` cargo feature, which links the
+  # BUSL-1.1 `rtk-engine` crate (pipelines, the PostToolUse compressor,
+  # model routing) and makes the package unfree.
+  withEngine ? false,
 }:
 
 rustPlatform.buildRustPackage (finalAttrs: {
