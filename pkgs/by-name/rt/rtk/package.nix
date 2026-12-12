@@ -13,6 +13,11 @@
   writableTmpDirAsHomeHook,
   versionCheckHook,
   nix-update-script,
+  # The `engine` cargo feature (default upstream) links the BUSL-1.1
+  # `rtk-engine` crate: pipelines, the PostToolUse compressor, and model
+  # routing. `withEngine = false` builds the Apache-2.0 edition upstream
+  # ships as rtk-oss: command rewriting and the built-in output filters only.
+  withEngine ? true,
 }:
 
 rustPlatform.buildRustPackage (finalAttrs: {
@@ -28,6 +33,8 @@ rustPlatform.buildRustPackage (finalAttrs: {
   };
 
   cargoHash = "sha256-rom7Axo1S0J8mqddO3K5qZdzlyBFKTVmkzXeZzLA1qU=";
+
+  buildNoDefaultFeatures = !withEngine;
 
   postPatch = ''
     substituteInPlace tests/exec_equivalence_test.rs \
@@ -69,6 +76,10 @@ rustPlatform.buildRustPackage (finalAttrs: {
     # Waits on a shim subprocess that never gets scheduled inside the build sandbox, so it only ever
     # fails on its own 60s timeout.
     "--skip=signalled_run_still_prints_captured_output"
+    # Truncates only when the shared recall store accepts a write; under parallel
+    # tests the store can be Unavailable and filter_curl_output fails open to
+    # passthrough, so the "bytes total" assertion depends on test scheduling.
+    "--skip=cmds::cloud::curl_cmd::tests::test_filter_curl_multibyte_boundary"
   ];
 
   __darwinAllowLocalNetworking = true;
@@ -90,9 +101,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
     description = "CLI proxy that reduces LLM token consumption by 60-90% on common dev commands";
     homepage = "https://github.com/rtk-ai/rtk";
     changelog = "https://github.com/rtk-ai/rtk/blob/${finalAttrs.src.tag}/CHANGELOG.md";
-    license = with lib.licenses; [
-      asl20
-    ];
+    license = with lib.licenses; [ asl20 ] ++ lib.optional withEngine bsl11;
     maintainers = with lib.maintainers; [ GaetanLepage ];
     mainProgram = "rtk";
   };
