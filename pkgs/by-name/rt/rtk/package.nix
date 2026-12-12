@@ -77,10 +77,6 @@ rustPlatform.buildRustPackage (finalAttrs: {
     # Waits on a shim subprocess that never gets scheduled inside the build sandbox, so it only ever
     # fails on its own 60s timeout.
     "--skip=signalled_run_still_prints_captured_output"
-    # Truncates only when the shared recall store accepts a write; under parallel
-    # tests the store can be Unavailable and filter_curl_output fails open to
-    # passthrough, so the "bytes total" assertion depends on test scheduling.
-    "--skip=cmds::cloud::curl_cmd::tests::test_filter_curl_multibyte_boundary"
   ];
 
   __darwinAllowLocalNetworking = true;
