@@ -122,8 +122,8 @@ stdenv.mkDerivation (finalAttrs: {
   ++ pythonInputs;
 
   postPatch = ''
-    # makeapi and makeaci are generated from their .in templates after
-    # postPatch and run as `$(PYTHON) ./makeapi`, so their shebangs are unused
+    # makeapi and makeaci are generated at build time from their .in templates
+    # with the shebang set to `$(PYTHON) -I` (Makefile.pythonscripts.am)
     patchShebangs install/ui/util
 
     substituteInPlace ipasetup.py.in \
