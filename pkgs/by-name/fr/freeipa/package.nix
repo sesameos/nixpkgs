@@ -122,15 +122,9 @@ stdenv.mkDerivation (finalAttrs: {
   ++ pythonInputs;
 
   postPatch = ''
-    # pkg_resources removed from setuptools 82.x / Python 3.14
-    find . -type f \( -name '*.py' -o -name '*.py.in' \) \
-      -exec sed -i 's/from pkg_resources import parse_version/from packaging.version import parse as parse_version/g' {} +
-
-    # makeapi/makeaci only exist in server builds; client-only (--disable-server) skips them
+    # makeapi and makeaci are generated from their .in templates after
+    # postPatch and run as `$(PYTHON) ./makeapi`, so their shebangs are unused
     patchShebangs install/ui/util
-    for f in makeapi makeaci; do
-      [ -f "$f" ] && patchShebangs "$f"
-    done
 
     substituteInPlace ipasetup.py.in \
       --replace-fail 'int(v)' 'int(v.replace("post", ""))'
