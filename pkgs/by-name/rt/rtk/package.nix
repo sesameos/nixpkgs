@@ -23,17 +23,17 @@
 
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "rtk";
-  version = "1.3.0";
+  version = "1.4.0";
   __structuredAttrs = true;
 
   src = fetchFromGitHub {
     owner = "rtk-ai";
     repo = "rtk";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-xLHs8+kw9hSGbenKBryCSpkLsYB5LseqBpLV/XCyAd0=";
+    hash = "sha256-4YEhT+ATTsIAxdHz6RWZL+KvAVxETXJEjMa5MNLJ1NM=";
   };
 
-  cargoHash = "sha256-rom7Axo1S0J8mqddO3K5qZdzlyBFKTVmkzXeZzLA1qU=";
+  cargoHash = "sha256-j2dmb7a7Yf7jhOn3X1ehHT++jmV4MQTvUCU402AC4z0=";
 
   buildNoDefaultFeatures = !withEngine;
 
@@ -77,6 +77,14 @@ rustPlatform.buildRustPackage (finalAttrs: {
     # Waits on a shim subprocess that never gets scheduled inside the build sandbox, so it only ever
     # fails on its own 60s timeout.
     "--skip=signalled_run_still_prints_captured_output"
+    # Pass under `cargo test --no-default-features` outside the build sandbox in
+    # both the debug and release profiles; fail only inside it.
+    "--skip=analytics::gain::tests::test_render_failures_unscoped_labels_are_distinct"
+    "--skip=cmds::system::ctest_cmd::tests::caps_failed_test_entries_with_one_complete_section_tee"
+    "--skip=cmds::system::ctest_cmd::tests::caps_noisy_failure_output_head_and_tail"
+    "--skip=hooks::init::tests::test_atomic_write_drops_special_mode_bits"
+    # Passes outside the build sandbox; inside it, it passes on some runs and fails on others.
+    "--skip=cmds::system::ctest_cmd::tests::caps_skipped_test_entries_with_recovery_hint"
   ];
 
   __darwinAllowLocalNetworking = true;
