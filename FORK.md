@@ -272,6 +272,7 @@ changes the carry.
 | freeipa | pkg_resources removal and patchShebangs ordering; drop dead sed and shebang patching; cite makeapi/makeaci rule | absent | — |
 | rtk | `withEngine`, Apache-2.0 build by default with engine opt-in; skip scheduling-dependent curl test; run `test_filter_curl_multibyte_boundary`; 1.3.0 -> 1.4.0; skip five `--no-default-features` tests that pass outside the build sandbox and fail inside it (one of them on some runs only) | upstream at 1.3.0 without `withEngine` | — |
 | poetry | `cherry-pick -x` of upstream `10707b0` (relax findpython; poetry 2.5.3 fails `pythonRuntimeDepsCheck` against findpython 0.9.0 on the base) | on upstream `master`, not yet in `nixos-unstable` | upstream |
+| fastmcp 4 stack | py-key-value-aio 0.4.5 -> 0.5.0 (0.5.0 extras); uncalled-for 0.6.2 -> 0.7.0; pydocket 0.31.0 -> 0.36.3 (v<version> tags, watchfiles); fastmcp_4 4.1.8 -> 4.2.11 (dev-group test inputs, git preCheck, sandbox stdio skips); fastmcp-slim_4 code-mode on pydantic-monty_1; mcp-nixos 3.0.2 -> 3.2.2 on fastmcp_4 | upstream fastmcp_4 4.1.8 fails 45 tests on the base (code-mode on pydantic-monty 0.0.17, stdio); mcp-nixos 3.0.2 builds fastmcp 3 against mcp 2, which nixpkgs marks broken; upstream PR #563493 takes the opposite layout (fastmcp 4 as default) | upstream |
 | FORK.md | this file | fork-only | not for upstream |
 
 ## Superseded log
