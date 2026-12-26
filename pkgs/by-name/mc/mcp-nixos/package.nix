@@ -4,23 +4,24 @@
   python3Packages,
 }:
 let
+  # mcp-nixos >= 3.1 requires fastmcp >= 4, packaged as fastmcp_4 on mcp v2.
   pythonPackages = python3Packages.overrideScope (
     final: prev: {
-      # mcp v2 breaks fastmcp-slim
-      mcp = final.mcp_1;
+      fastmcp = final.fastmcp_4;
+      fastmcp-slim = final.fastmcp-slim_4;
     }
   );
 in
-python3Packages.buildPythonApplication (finalAttrs: {
+pythonPackages.buildPythonApplication (finalAttrs: {
   pname = "mcp-nixos";
-  version = "3.0.2";
+  version = "3.2.2";
   pyproject = true;
 
   src = fetchFromGitHub {
     owner = "utensils";
     repo = "mcp-nixos";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-dugBcQqUWItvuO3VYFANm/istcVwGilwzZ33cfaSW3g=";
+    hash = "sha256-d7jyohcj0hvMImn9MSUqrJhCR5WQqxcEyjWcLnApLFM=";
   };
 
   build-system = [ pythonPackages.hatchling ];
