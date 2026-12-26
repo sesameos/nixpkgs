@@ -31,7 +31,7 @@
   platformdirs,
   py-key-value-aio,
   pydantic,
-  pydantic-monty,
+  pydantic-monty_1,
   pydantic-settings,
   pyjwt,
   pyperclip,
@@ -93,7 +93,8 @@ buildPythonPackage (finalAttrs: {
     ++ py-key-value-aio.optional-dependencies.keyring
     ++ py-key-value-aio.optional-dependencies.memory
     ++ lib.optionals (pythonAtLeast "3.15") [ beartype ];
-    code-mode = [ pydantic-monty ];
+    # fastmcp 4 requires pydantic-monty>=1.1,<2
+    code-mode = [ pydantic-monty_1 ];
     # not packaged
     jev = [
       # typesafe-sdk
