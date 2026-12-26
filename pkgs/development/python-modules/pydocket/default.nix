@@ -21,18 +21,20 @@
   typer,
   typing-extensions,
   uncalled-for,
+  watchfiles,
 }:
 
 buildPythonPackage (finalAttrs: {
   pname = "pydocket";
-  version = "0.31.0";
+  version = "0.36.3";
   pyproject = true;
 
   src = fetchFromGitHub {
     owner = "chrisguidry";
     repo = "docket";
-    tag = "python/v${finalAttrs.version}";
-    hash = "sha256-Fhk4AF6XnWO1iw12wcLrCEwpOiTtqn64wpQ4InzG/d4=";
+    # Python releases are tagged v<version> from 0.35.0 on (python/v<version> before)
+    tag = "v${finalAttrs.version}";
+    hash = "sha256-NUzQ5FjuLJpXYvsYlY0fKm/q9LRYMqc9boDU1dXllts=";
   };
 
   sourceRoot = "${finalAttrs.src.name}/python";
@@ -57,6 +59,7 @@ buildPythonPackage (finalAttrs: {
     typer
     typing-extensions
     uncalled-for
+    watchfiles
   ]
   ++ py-key-value-aio.optional-dependencies.memory
   ++ py-key-value-aio.optional-dependencies.redis;
