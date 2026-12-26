@@ -8,6 +8,7 @@
   hatchling,
 
   # tests
+  cloudpickle,
   pytest-asyncio,
   pytest-cov-stub,
   pytest-timeout,
@@ -16,14 +17,14 @@
 
 buildPythonPackage (finalAttrs: {
   pname = "uncalled-for";
-  version = "0.6.2";
+  version = "0.7.0";
   pyproject = true;
 
   src = fetchFromGitHub {
     owner = "chrisguidry";
     repo = "uncalled-for";
     tag = finalAttrs.version;
-    hash = "sha256-2QW1bVAd//sj+ppipjD/EoMPnV3EWlrW0rNtHZgqw3M=";
+    hash = "sha256-yRBv//y0fx3C7vyHcLRSo/s3i6AszWOMtBCLDMIjeZg=";
   };
 
   build-system = [
@@ -34,6 +35,7 @@ buildPythonPackage (finalAttrs: {
   pythonImportsCheck = [ "uncalled_for" ];
 
   nativeCheckInputs = [
+    cloudpickle
     pytest-asyncio
     pytest-cov-stub
     pytest-timeout
