@@ -33,13 +33,17 @@
   # elasticsearch
   elasticsearch,
   aiohttp,
-  # dynamodb
-  aioboto3,
+  # opensearch
+  opensearch-py,
+  # dynamodb, s3
+  aiobotocore,
   types-aiobotocore-dynamodb,
-  # keyring
+  types-aiobotocore-s3,
+  # azure-tables
+  azure-data-tables,
+  azure-core,
+  # keyring, keyring-linux
   keyring,
-  # keyring-linux
-  dbus-python,
   # pydantic
   pydantic,
   # rocksdb
@@ -47,6 +51,11 @@
   # duckdb
   duckdb,
   pytz,
+  # postgresql
+  asyncpg,
+  # firestore
+  google-cloud-firestore,
+  google-auth,
   # wrappers-encryption
   cryptography,
 
@@ -59,14 +68,14 @@
 
 buildPythonPackage (finalAttrs: {
   pname = "py-key-value-aio";
-  version = "0.4.5";
+  version = "0.5.0";
   pyproject = true;
 
   src = fetchFromGitHub {
     owner = "strawgate";
     repo = "py-key-value";
     tag = finalAttrs.version;
-    hash = "sha256-N+bqgKkSVGEKW/BEWgcFiHEuFjGbgIn/j33Vd0YoJ7s=";
+    hash = "sha256-wZFmT0juml528hS9gPNAQ6AWkEGKo6zACSsgZzz2Zmc=";
   };
 
   # Tests fail when using pytest-xdist ('Worker crashes')
@@ -122,19 +131,36 @@ buildPythonPackage (finalAttrs: {
       elasticsearch
       aiohttp
     ];
+    opensearch = [
+      opensearch-py
+    ]
+    ++ opensearch-py.optional-dependencies.async;
     dynamodb = [
-      aioboto3
+      # types-aiobotocore-lite (unpackaged); its aiobotocore extra:
+      aiobotocore
       types-aiobotocore-dynamodb
+    ];
+    s3 = [
+      # types-aiobotocore-lite (unpackaged); its aiobotocore extra:
+      aiobotocore
+      types-aiobotocore-s3
+    ];
+    azure-tables = [
+      azure-data-tables
+      azure-core
     ];
     keyring = [
       keyring
     ];
+    # Alias of keyring; no dbus-python since 0.5.0.
     keyring-linux = [
       keyring
-      dbus-python
     ];
     pydantic = [
       pydantic
+    ];
+    aerospike = [
+      # aerospike (unpackaged)
     ];
     rocksdb = [
       rocksdict
@@ -142,6 +168,16 @@ buildPythonPackage (finalAttrs: {
     duckdb = [
       duckdb
       pytz
+    ];
+    chdb = [
+      # chdb (unpackaged)
+    ];
+    postgresql = [
+      asyncpg
+    ];
+    firestore = [
+      google-cloud-firestore
+      google-auth
     ];
     wrappers-encryption = [
       cryptography
@@ -161,7 +197,9 @@ buildPythonPackage (finalAttrs: {
   ]
   ++ finalAttrs.passthru.optional-dependencies.filetree
   ++ finalAttrs.passthru.optional-dependencies.memory
-  ++ finalAttrs.passthru.optional-dependencies.pydantic;
+  ++ finalAttrs.passthru.optional-dependencies.pydantic
+  # tests/stores/filetree imports the encryption wrapper
+  ++ finalAttrs.passthru.optional-dependencies.wrappers-encryption;
 
   pytestFlags = [
     "tests/stores/filetree"
