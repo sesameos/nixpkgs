@@ -69,6 +69,65 @@ the nixpkgs release and fails evaluation on a mismatch.
 
 `master` on the fork mirrors upstream `master` and carries nothing.
 
+### Release flow (target model)
+
+What the fork ships once the bootstrap phase is over. During bootstrap, `stable` and `lts` sit on
+the published nightly revision instead of their own paths.
+
+```text
+                         NixOS/nixpkgs (upstream)
+                 ┌───────────────┴────────────────┐
+                 │                                │
+        nixos-unstable                     nixos-YY.MM
+     (Hydra-tested, cached)          (newest stable channel)
+                 │                                │
+   rebase carry daily (superset             rebase backported carry
+   minus superseded; drop or                (adapted or excluded per
+   reduce what upstream absorbed)            carry inventory)
+                 │                                │
+                 ▼                                ▼
+       ┌──── gate ────┐                  ┌──── gate ────┐
+       │ nixpkgs-review                  │ nixpkgs-review
+       │ (carried pkgs + dependents      │ against nixos-YY.MM
+       │  + passthru.tests, verified     │
+       │  against the store)             │
+       └──────┬───────┘                  └──────┬───────┘
+              ▼                                 ▼
+   sesameos/nightly ──tag──▶ sesameos/nightly/YYYY-MM-DD
+              │                                 │
+              │ promote: move branch to an      ▼
+              │ already-tagged nightly    sesameos/lts ──tag──▶ sesameos/lts/YY.MM/YYYY-MM-DD
+              │ revision (no rebase)            │
+              ▼                                 │
+   sesameos/stable ──tag──▶ sesameos/stable/YYYY-MM-DD
+              │                                 │
+══════════════╪═════════════ fork boundary ═════╪═══════════════════════
+              │  consumers lock on their own    │
+              │  schedule, validate in their    │
+              │  own repo                       │
+              ▼                                 ▼
+   braincraftio/konductor                hosts needing a stable release
+   (nixpkgs.url = sesameos/stable;       (paired with home-manager /
+    home-manager default branch)          nix-darwin / system-manager
+              │                           release-YY.MM branches)
+              ▼
+   home-manager flake (usrbinkat)
+   nixpkgs = sesameos/stable, konductor follows it
+   rtk engine opt-in in mkKonductorModules
+              │
+     ┌────────┼─────────┬──────────────┐
+     ▼        ▼         ▼              ▼
+   quartz   sting   katmorg-csl   cisco (nix-darwin)
+
+        side channel, upstream contribution:
+        carried commit ─▶ usrbinkat/nixpkgs branch ─▶ PR to NixOS/nixpkgs
+                 └── merged upstream ─▶ next rebase drops or reduces it
+                                        ─▶ superseded log in FORK.md
+```
+
+`YYYY-MM-DD` is the publication date in UTC (`date -u +%F`); a second publication on the same day
+appends `.N`.
+
 ## Tags
 
 | Tag | Points at |
@@ -182,6 +241,11 @@ nix run nixpkgs#nixpkgs-review -- rev HEAD -r upstream -b nixos-unstable \
 log lists every carried file and must match the carry inventory. `--tests` builds
 `nixosTests.nfs4.gssproxy` through gssproxy's `passthru.tests.nfs4-gssproxy`; a carried NixOS
 module or test that no changed package lists in `passthru.tests` needs that entry added.
+
+Judge the result against the store, not the report's labels: the report has listed packages under
+"failed to build" whose outputs built. Every link in `~/.cache/nixpkgs-review/rev-<sha>/` under
+`results/` or `failed_results/` must resolve under `nix path-info`; a path that does not is a
+failed build, and its log is in `logs/`.
 
 On a channel base, everything but the carried packages, their dependents and test VM configuration
 comes from `cache.nixos.org`. Builds of the full package set do not run on workstations.
