@@ -22,6 +22,11 @@ the operating manual for the fork. It is a carried commit on every `sesameos/*` 
    revision a downstream `flake.lock` may pin reachable on GitHub.
 5. **Every carried commit is intended for upstream.** The carry shrinks as pull requests to
    NixOS/nixpkgs land. A commit that cannot go upstream states why in its message.
+6. **Upstream fixes ahead of the channel are carried, not waited for.** When the base breaks a
+   package the fork or a consumer needs and upstream `master` already fixes it, carry that commit
+   with `git cherry-pick -x` (the trailer names the upstream commit). The rebase onto a channel
+   revision that contains it empties the cherry-pick; drop it then and record it in the superseded
+   log.
 
 ## Upstream branch layout (NixOS/nixpkgs)
 
@@ -54,8 +59,8 @@ phase are recorded in this file before either branch moves to the target model b
 
 | Branch | Base | Advances | Consumers |
 |---|---|---|---|
-| `sesameos/nightly` | upstream `nixos-unstable` | daily rebase of the carry | development, early breakage detection |
-| `sesameos/stable` | a `sesameos/nightly` revision | promotion after the verification gate passes | konductor `main`, home-manager hosts |
+| `sesameos/nightly` | upstream `nixos-unstable` | daily rebase of the carry | konductor `main` (and through it the usrbinkat home-manager hosts), early breakage detection |
+| `sesameos/stable` | a `sesameos/nightly` revision | promotion after the verification gate passes | consumers that want promoted revisions only |
 | `sesameos/lts` | upstream `nixos-YY.MM` (newest stable release) | rebase of the backported carry; moves to the next release after it has shipped and the carry passes the gate on it | hosts that need the stable release |
 
 Base on the channel branches, never on `master` or `release-YY.MM`: channel revisions have passed
@@ -94,25 +99,28 @@ the published nightly revision instead of their own paths.
        └──────┬───────┘                  └──────┬───────┘
               ▼                                 ▼
    sesameos/nightly ──tag──▶ sesameos/nightly/YYYY-MM-DD
-              │                                 │
-              │ promote: move branch to an      ▼
-              │ already-tagged nightly    sesameos/lts ──tag──▶ sesameos/lts/YY.MM/YYYY-MM-DD
-              │ revision (no rebase)            │
-              ▼                                 │
-   sesameos/stable ──tag──▶ sesameos/stable/YYYY-MM-DD
-              │                                 │
-══════════════╪═════════════ fork boundary ═════╪═══════════════════════
-              │  consumers lock on their own    │
-              │  schedule, validate in their    │
-              │  own repo                       │
-              ▼                                 ▼
-   braincraftio/konductor                hosts needing a stable release
-   (nixpkgs.url = sesameos/stable;       (paired with home-manager /
-    home-manager default branch)          nix-darwin / system-manager
-              │                           release-YY.MM branches)
+        │     │                                 │
+        │     │ promote: move branch to an      ▼
+        │     │ already-tagged nightly    sesameos/lts ──tag──▶ sesameos/lts/YY.MM/YYYY-MM-DD
+        │     │ revision (no rebase)            │
+        │     ▼                                 │
+        │   sesameos/stable ──tag──▶ sesameos/stable/YYYY-MM-DD
+        │     │                                 │
+════════╪═════╪═════════════ fork boundary ═════╪═══════════════════════
+        │     │  consumers lock on their own    │
+        │     │  schedule, validate in their    │
+        │     ▼  own repo                       ▼
+        │   promoted-only consumers       hosts needing a stable release
+        │                                 (paired with home-manager /
+        ▼                                  nix-darwin / system-manager
+   braincraftio/konductor                  release-YY.MM branches)
+   (nixpkgs.url = sesameos/nightly;
+    home-manager default branch)
+              │
               ▼
    home-manager flake (usrbinkat)
-   nixpkgs = sesameos/stable, konductor follows it
+   nixpkgs.follows = konductor/nixpkgs,
+   home-manager.follows = konductor/home-manager
    rtk engine opt-in in mkKonductorModules
               │
      ┌────────┼─────────┬──────────────┐
@@ -262,7 +270,8 @@ changes the carry.
 | nixos/gssproxy | NixOS module and S4U2Proxy integration test (`nixosTests.nfs4.gssproxy`) | absent | — |
 | lesscpy | 0.15.1 -> 0.15.2; CLI version from package metadata | upstream at 0.15.1 | — |
 | freeipa | pkg_resources removal and patchShebangs ordering; drop dead sed and shebang patching; cite makeapi/makeaci rule | absent | — |
-| rtk | `withEngine`, Apache-2.0 build by default with engine opt-in; skip scheduling-dependent curl test; run `test_filter_curl_multibyte_boundary`; 1.3.0 -> 1.4.0; skip four `--no-default-features` tests that pass outside the build sandbox and fail inside it | upstream at 1.3.0 without `withEngine` | — |
+| rtk | `withEngine`, Apache-2.0 build by default with engine opt-in; skip scheduling-dependent curl test; run `test_filter_curl_multibyte_boundary`; 1.3.0 -> 1.4.0; skip five `--no-default-features` tests that pass outside the build sandbox and fail inside it (one of them on some runs only) | upstream at 1.3.0 without `withEngine` | — |
+| poetry | `cherry-pick -x` of upstream `10707b0` (relax findpython; poetry 2.5.3 fails `pythonRuntimeDepsCheck` against findpython 0.9.0 on the base) | on upstream `master`, not yet in `nixos-unstable` | upstream |
 | FORK.md | this file | fork-only | not for upstream |
 
 ## Superseded log
