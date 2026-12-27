@@ -106,7 +106,7 @@ stdenv.mkDerivation (
       python3.pkgs.sphinx
       python3.pkgs.myst-parser
     ]
-    ++ lib.optionals stdenv.hostPlatform.isDarwin [
+    ++ lib.optionals (stdenv.hostPlatform.isDarwin && lib.versionAtLeast release_version "23") [
       # The build signs bin/lldb with `xcrun codesign`
       darwin.sigtool
     ];
