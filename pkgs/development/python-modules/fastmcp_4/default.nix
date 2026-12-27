@@ -87,6 +87,10 @@ buildPythonPackage (finalAttrs: {
 
   pythonImportsCheck = [ "fastmcp" ];
 
+  # The upstream suite depends on timing and the sandbox;
+  # mcp-nixos.tests.fastmcp runs it.
+  doCheck = false;
+
   # The dev dependency group: hypothesis runs tests/pbt, coverage backs
   # tests/test_pbt_coverage.py, pytest-env applies the pyproject's
   # FASTMCP_TEST_MODE=1 test environment; tests/scripts run git.

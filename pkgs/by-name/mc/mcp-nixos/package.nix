@@ -45,6 +45,10 @@ pythonPackages.buildPythonApplication (finalAttrs: {
 
   pythonImportsCheck = [ "mcp_nixos" ];
 
+  # fastmcp_4 only evaluates in a scope that also selects fastmcp-slim_4, so
+  # its own test suite is attached here.
+  passthru.tests.fastmcp = pythonPackages.fastmcp.overridePythonAttrs { doCheck = true; };
+
   meta = {
     description = "MCP server for NixOS";
     homepage = "https://github.com/utensils/mcp-nixos";
