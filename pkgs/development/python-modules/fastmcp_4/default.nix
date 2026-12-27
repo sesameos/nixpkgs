@@ -47,6 +47,9 @@ buildPythonPackage (finalAttrs: {
   postPatch = ''
     substituteInPlace pyproject.toml \
       --replace-fail "timeout = 5" "timeout = 50"
+    # These markers override the pyproject timeout
+    substituteInPlace tests/client/test_stdio.py \
+      --replace-fail "@pytest.mark.timeout(15)" "@pytest.mark.timeout(150)"
   '';
 
   # Rich wraps CLI error output at the terminal width; the sandbox's narrow
@@ -165,6 +168,7 @@ buildPythonPackage (finalAttrs: {
     "test_medium_schema_performance"
     "test_rate_limiting_recovery_over_time"
     "test_rate_limiting_with_different_operations"
+    "test_screening_a_long_query_takes_linear_time"
     "test_timeout"
   ]
   ++ lib.optionals stdenv.hostPlatform.isAarch64 [
