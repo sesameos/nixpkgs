@@ -20,8 +20,10 @@ the operating manual for the fork. It is a carried commit on every `sesameos/*` 
    revision.
 4. **Every published revision is tagged.** Rebasing rewrites branch heads; tags keep every
    revision a downstream `flake.lock` may pin reachable on GitHub.
-5. **Every carried commit is intended for upstream.** The carry shrinks as pull requests to
-   NixOS/nixpkgs land. A commit that cannot go upstream states why in its message.
+5. **Upstream contribution is deferred.** No pull requests to NixOS/nixpkgs are opened for the carry
+   during the bootstrap phase. The carry shrinks as upstream independently provides what it
+   carries. Commits stay in upstream form (one package per commit, nixpkgs conventions) so they can
+   be submitted later.
 6. **Upstream fixes ahead of the channel are carried, not waited for.** When the base breaks a
    package the fork or a consumer needs and upstream `master` already fixes it, carry that commit
    with `git cherry-pick -x` (the trailer names the upstream commit). The rebase onto a channel
@@ -59,7 +61,7 @@ phase are recorded in this file before either branch moves to the target model b
 
 | Branch | Base | Advances | Consumers |
 |---|---|---|---|
-| `sesameos/nightly` | upstream `nixos-unstable` | daily rebase of the carry | konductor `main` (and through it the usrbinkat home-manager hosts), early breakage detection |
+| `sesameos/nightly` | upstream `nixos-unstable` | operator-run rebase of the carry; never automated, since conflicts, supersession and test failures need judgment | konductor `main` (and through it the usrbinkat home-manager hosts), early breakage detection |
 | `sesameos/stable` | a `sesameos/nightly` revision | promotion after the verification gate passes | consumers that want promoted revisions only |
 | `sesameos/lts` | upstream `nixos-YY.MM` (newest stable release) | rebase of the backported carry; moves to the next release after it has shipped and the carry passes the gate on it | hosts that need the stable release |
 
@@ -86,7 +88,7 @@ the published nightly revision instead of their own paths.
         nixos-unstable                     nixos-YY.MM
      (Hydra-tested, cached)          (newest stable channel)
                  │                                │
-   rebase carry daily (superset             rebase backported carry
+   operator rebases carry (superset         rebase backported carry
    minus superseded; drop or                (adapted or excluded per
    reduce what upstream absorbed)            carry inventory)
                  │                                │
@@ -127,7 +129,7 @@ the published nightly revision instead of their own paths.
      ▼        ▼         ▼              ▼
    quartz   sting   katmorg-csl   cisco (nix-darwin)
 
-        side channel, upstream contribution:
+        side channel, upstream contribution (deferred):
         carried commit ─▶ usrbinkat/nixpkgs branch ─▶ PR to NixOS/nixpkgs
                  └── merged upstream ─▶ next rebase drops or reduces it
                                         ─▶ superseded log in FORK.md
@@ -296,5 +298,6 @@ Carried work that upstream replaced. Entries are never removed.
 ## History
 
 The carry originated on `usrbinkat/nixpkgs` branch `gssproxy-package-and-module` (last head
-`7236a4b`, base `f12452b`). That branch and `sesameos/nixpkgs` `gssproxy-package-and-module`
-(`47ec31de`) are retired once downstream builds from `sesameos/stable`.
+`7236a4b`, base `f12452b`). That branch is frozen and stays, because older flakes still lock it. The
+stale copy on `sesameos/nixpkgs` (`47ec31de`) is deleted; `usrbinkat/nixpkgs` keeps that revision as
+`backup/gssproxy-package-and-module-47ec31de`.
