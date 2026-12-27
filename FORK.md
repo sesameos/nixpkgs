@@ -251,9 +251,16 @@ log lists every carried file and must match the carry inventory. `--tests` build
 module or test that no changed package lists in `passthru.tests` needs that entry added.
 
 Judge the result against the store, not the report's labels: the report has listed packages under
-"failed to build" whose outputs built. Every link in `~/.cache/nixpkgs-review/rev-<sha>/` under
-`results/` or `failed_results/` must resolve under `nix path-info`; a path that does not is a
-failed build, and its log is in `logs/`.
+"failed to build" whose outputs built, and it exits 0 when builds fail. Ask Nix what is still
+unbuilt:
+
+```sh
+xargs -a ~/.cache/nixpkgs-review/rev-<sha>/derivations nix build --dry-run --no-link
+```
+
+Every target listed under "will be built" failed; `nix log <drv>` shows why. A failed carried
+package blocks publication. A failed dependent blocks it unless the failure is upstream's: the
+failing derivation is identical on the unmodified base, or the same package fails there too.
 
 On a channel base, everything but the carried packages, their dependents and test VM configuration
 comes from `cache.nixos.org`. Builds of the full package set do not run on workstations.
@@ -272,7 +279,7 @@ changes the carry.
 | freeipa | pkg_resources removal and patchShebangs ordering; drop dead sed and shebang patching; cite makeapi/makeaci rule | absent | — |
 | rtk | `withEngine`, Apache-2.0 build by default with engine opt-in; skip scheduling-dependent curl test; run `test_filter_curl_multibyte_boundary`; 1.3.0 -> 1.4.0; skip five `--no-default-features` tests that pass outside the build sandbox and fail inside it (one of them on some runs only) | upstream at 1.3.0 without `withEngine` | — |
 | poetry | `cherry-pick -x` of upstream `10707b0` (relax findpython; poetry 2.5.3 fails `pythonRuntimeDepsCheck` against findpython 0.9.0 on the base) | on upstream `master`, not yet in `nixos-unstable` | upstream |
-| fastmcp 4 stack | py-key-value-aio 0.4.5 -> 0.5.0 (0.5.0 extras); uncalled-for 0.6.2 -> 0.7.0; pydocket 0.31.0 -> 0.36.3 (v<version> tags, watchfiles); fastmcp_4 4.1.8 -> 4.2.11 (dev-group test inputs, git preCheck, sandbox stdio skips); fastmcp-slim_4 code-mode on pydantic-monty_1; mcp-nixos 3.0.2 -> 3.2.2 on fastmcp_4 | upstream fastmcp_4 4.1.8 fails 45 tests on the base (code-mode on pydantic-monty 0.0.17, stdio); mcp-nixos 3.0.2 builds fastmcp 3 against mcp 2, which nixpkgs marks broken; upstream PR #563493 takes the opposite layout (fastmcp 4 as default) | upstream |
+| fastmcp 4 stack | py-key-value-aio 0.4.5 -> 0.5.0 (0.5.0 extras); uncalled-for 0.6.2 -> 0.7.0; pydocket 0.31.0 -> 0.36.3 (v<version> tags, watchfiles); fastmcp_4 4.1.8 -> 4.2.11 (dev-group test inputs, git preCheck, sandbox stdio skips); fastmcp-slim_4 code-mode on pydantic-monty_1; mcp-nixos 3.0.2 -> 3.2.2 on fastmcp_4 | mcp-nixos 3.0.2 uses fastmcp 3.4.7 on `mcp_1`, which fails `test_storage_data_structure` on the base; fastmcp_4 at 4.1.8, whose code-mode extra needs `pydantic-monty_1` and takes the default 0.0.17 unless the consumer's scope overrides it | not submitted; open PR #563493 takes the opposite layout (fastmcp 4 as default) |
 | FORK.md | this file | fork-only | not for upstream |
 
 ## Superseded log
