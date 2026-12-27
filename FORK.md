@@ -264,6 +264,13 @@ Every target listed under "will be built" failed; `nix log <drv>` shows why. A f
 package blocks publication. A failed dependent blocks it unless the failure is upstream's: the
 failing derivation is identical on the unmodified base, or the same package fails there too.
 
+rtk and fastmcp_4 build with `doCheck = false`: on konductor's runners every failure of their
+upstream suites came from timing or the build sandbox, none from packaging. The builds keep rtk's
+version check, fastmcp's import check and mcp-nixos' own suite. The full suites are
+`rtk.tests.withCheck` and `mcp-nixos.tests.fastmcp`, which `--tests` builds here. A failure there is
+investigated; one that is only timing or sandbox does not block publication. The cost: consumers no
+longer run these suites, and on aarch64-linux and aarch64-darwin nothing does.
+
 The gate builds x86_64-linux only. aarch64-darwin, which cisco runs, is first built by konductor's
 CI after it locks a new nightly, so a published revision can still fail there.
 
