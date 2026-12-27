@@ -105,6 +105,10 @@ stdenv.mkDerivation (
     ++ lib.optionals enableManpages [
       python3.pkgs.sphinx
       python3.pkgs.myst-parser
+    ]
+    ++ lib.optionals stdenv.hostPlatform.isDarwin [
+      # The build signs bin/lldb with `xcrun codesign`
+      darwin.sigtool
     ];
 
     buildInputs = [
