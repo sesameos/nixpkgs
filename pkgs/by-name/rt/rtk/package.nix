@@ -71,6 +71,9 @@ rustPlatform.buildRustPackage (finalAttrs: {
     install -Dm444 engine/LICENSE $out/share/licenses/rtk/LICENSE-ENGINE
   '';
 
+  # The upstream suite depends on timing and the sandbox; passthru.tests runs it.
+  doCheck = false;
+
   nativeCheckInputs = [
     curl
     gitMinimal
@@ -98,12 +101,15 @@ rustPlatform.buildRustPackage (finalAttrs: {
   ];
   doInstallCheck = true;
 
-  passthru.updateScript = nix-update-script {
-    # Upstream also publishes `dev-<version>-rc.<n>` prerelease tags.
-    extraArgs = [
-      "--version-regex"
-      "^v([0-9.]+)$"
-    ];
+  passthru = {
+    tests.withCheck = finalAttrs.finalPackage.overrideAttrs { doCheck = true; };
+    updateScript = nix-update-script {
+      # Upstream also publishes `dev-<version>-rc.<n>` prerelease tags.
+      extraArgs = [
+        "--version-regex"
+        "^v([0-9.]+)$"
+      ];
+    };
   };
 
   meta = {
