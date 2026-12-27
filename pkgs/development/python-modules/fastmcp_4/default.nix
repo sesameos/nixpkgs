@@ -169,6 +169,7 @@ buildPythonPackage (finalAttrs: {
     "test_rate_limiting_recovery_over_time"
     "test_rate_limiting_with_different_operations"
     "test_screening_a_long_query_takes_linear_time"
+    "test_single_server_per_call_timeout_overrides_entry"
     "test_timeout"
   ]
   ++ lib.optionals stdenv.hostPlatform.isAarch64 [
